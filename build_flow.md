@@ -1,1 +1,1 @@
-simple chatbot -> persistence(memory saver) -> streamlit -> streaming -> threads(resume_chat) ->   -> persistence(db) -sqlite -> observability(Langsmith) -> tools -> async -> mcp ->hitl -> subgraphs
+simple chatbot -> streamlit -> persistence(memory saver) ->  streaming -> threads(resume_chat) ->   -> persistence(db) -sqlite -> observability(Langsmith)(in .env) -> tools -> async + mcp ->hitl -> subgraphs
