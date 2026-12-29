@@ -6,13 +6,15 @@ from langchain_core.messages import BaseMessage,HumanMessage
 from langgraph.graph.message import add_messages
 from typing import Literal
 import requests
+import os
 
 #persistence
 from langgraph.checkpoint.memory import MemorySaver
 
 #db
-from langgraph.checkpoint.sqlite import SqliteSaver
-import sqlite3
+# from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
+import aiosqlite
 
 #tools
 from langgraph.prebuilt import ToolNode, tools_condition
@@ -29,9 +31,9 @@ from langchain_mcp_adapters.client import MultiServerMCPClient
 #setup llm
 load_dotenv()
 
-llm = ChatOpenAI(model='gpt-6-luna', reasoning_effort="none")
+alphav_key = os.getenv('ALPHAVANTAGE_API_KEY')
 
-#tools
+llm = ChatOpenAI(model='gpt-6-luna', reasoning_effort="none")
 
 
 # MCP client for local FastMCP server
@@ -76,6 +78,9 @@ async def build_graph():
     #tool node
     tool_node = ToolNode(tools, handle_tool_errors=True)
 
+    conn = await aiosqlite.connect('chatbot.db')
+
+    checkpointer = AsyncSqliteSaver(conn)
 
     #state graph
     graph = StateGraph(chatMessages)
@@ -89,19 +94,50 @@ async def build_graph():
     graph.add_edge('tools', 'llm_chat')
 
 
-    workflow = graph.compile()
+    workflow = graph.compile(checkpointer = checkpointer)
 
     return workflow
 
 async def main():
     workflow = await build_graph()
 
+
+    #non-streaming
+#     initial_state = {
+#     "messages":[HumanMessage(content="What is the price of Google? Did the AI call happen using async?")]
+# }
+
+#     CONFIG = {'configurable':{'thread_id':'2'}}
+#     response = await workflow.ainvoke(initial_state,config=CONFIG)
+#     print (response['messages'][-1].text)
+
+    #streaming
+    content = "What is the price of Google? Did the AI call happen using async?"
+
     initial_state = {
-        "messages":[HumanMessage(content="What is the price of Google?")]
+    "messages":[HumanMessage(content=content)]
     }
-    # CONFIG = {'configurable':{'thread_id':thread_id}}
-    response = await workflow.ainvoke(initial_state)
-    print (response['messages'][-1].content)
+
+    CONFIG={'configurable':{'thread_id':2}}
+
+    async for message_chunk,metadata in workflow.astream(
+        initial_state,
+        config = CONFIG,
+        stream_mode= 'messages'
+    ):
+        if metadata['langgraph_node'] == 'llm_chat' and message_chunk.text:
+            print(message_chunk.text, end="", flush=True)
+    await workflow.checkpointer.conn.close()
+
+# returns each saved thread ID once, most recently used first
+async def unique_threads(workflow):
+    threads = []
+    async for checkpoint in workflow.checkpointer.alist(None):
+        thread_id = checkpoint.config['configurable']['thread_id']
+        if thread_id not in threads:
+            threads.append(thread_id)
+    return threads
+
 
 if __name__ == "__main__":
     asyncio.run(main())

@@ -1,6 +1,8 @@
 import streamlit as st
-from backend_async import workflow,stream_chat,unique_threads
+from async_bridge import get_threads, get_conversation, stream_chat
 import uuid # to generate random thread id
+
+
 
 # ************************ helper functions ********************
 def gen_thread_id():
@@ -11,15 +13,11 @@ def reset_session():
     st.session_state['thread_id'] = gen_thread_id()
     # add_thread_id(st.session_state['thread_id'])
 
-
+#original
 def add_thread_id(thread_id):
     if thread_id not in st.session_state['thread_id_list']:
         st.session_state['thread_id_list'].insert(0,thread_id)
 
-def get_conversation(thread_id):
-        CONFIG = {'configurable':{'thread_id':thread_id}}
-        # a thread with no saved messages yet has empty state, so default to []
-        return workflow.get_state(config = CONFIG).values.get('messages', [])
 
 #moves latest thread to top
 def move_to_top(thread_id):
@@ -37,7 +35,7 @@ if 'thread_id' not in st.session_state:
     st.session_state['thread_id'] = gen_thread_id()
 
 if 'thread_id_list' not in st.session_state:
-    st.session_state['thread_id_list'] = unique_threads()
+    st.session_state['thread_id_list'] = get_threads()
     
 # add_thread_id(st.session_state['thread_id'])
     

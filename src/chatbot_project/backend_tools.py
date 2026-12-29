@@ -130,8 +130,7 @@ def unique_threads():
     #     "messages":[HumanMessage(content="What is my name")]
     # }
     # CONFIG = {'configurable':{'thread_id':thread_id}}
-    # # response = workflow.invoke(initial_state,config = CONFIG)['messages'][-1].content
-    # response = workflow.invoke(initial_state,config = CONFIG)
+    # response = workflow.invoke(initial_state,config = CONFIG)['messages'][-1].content
     # print(response)
 
     #streaming

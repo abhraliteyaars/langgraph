@@ -81,7 +81,7 @@ user_input = st.chat_input("Type here")
 if user_input:
     # CONFIG = {'configurable':{'thread_id':st.session_state['thread_id']}}
 
-    #to enable thread id based tracking in langsmith
+    #to enable thread id based tracking in langsmith --observability
     CONFIG = {
         'configurable':{'thread_id':st.session_state['thread_id']},
         'metadata':{
