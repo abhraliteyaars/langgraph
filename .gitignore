@@ -21,3 +21,9 @@ wheels/
 *.db
 *.db-*
 .DS_Store
+
+# Secrets and local data
+.env
+*.db
+*.db-*
+.DS_Store
