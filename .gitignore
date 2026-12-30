@@ -27,3 +27,5 @@ wheels/
 *.db
 *.db-*
 .DS_Store
+chroma_db/
+.vscode/
