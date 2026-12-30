@@ -44,6 +44,11 @@ client = MultiServerMCPClient(
             "command": "python3",          
             "args": ["/Users/abhranilpal/Documents/AI/Langgraph/chatbot_project/src/chatbot_project/mcp_calculator.py"],
         },
+        "movies": {
+            "transport": "stdio",
+            "command": "python3",
+            "args": ["/Users/abhranilpal/Documents/AI/Langgraph/chatbot_project/src/chatbot_project/mcp_movie_rag.py"],
+},
         "stock": {
             "transport": "stdio",
             "command": "python3",          
